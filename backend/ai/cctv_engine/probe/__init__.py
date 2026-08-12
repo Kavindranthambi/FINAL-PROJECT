@@ -1,0 +1,1 @@
+"""Video metadata probing (ffprobe preferred, OpenCV fallback)."""

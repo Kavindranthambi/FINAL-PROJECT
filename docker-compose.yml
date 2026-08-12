@@ -1,0 +1,101 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: thirdeye_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: third_eye_db
+      POSTGRES_USER: thirdeye_user
+      POSTGRES_PASSWORD: thirdeye_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: thirdeye_redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: thirdeye_backend
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://thirdeye_user:thirdeye_password@postgres:5432/third_eye_db
+      - SECRET_KEY=thirdeye_super_secret_jwt_key_2026_enterprise_secure_token
+      - REFRESH_SECRET_KEY=thirdeye_super_secret_refresh_jwt_key_2026
+      # AI Face Engine (Sprint 3)
+      - AI_MODEL_ROOT=/app/ai_models
+      - AI_FACE_OUTPUT_DIR=/app/ai_faces
+      - AI_DET_SIZE=640
+      - AI_DET_THRESHOLD=0.5
+      - AI_MIN_QUALITY_SCORE=30
+      - AI_SIMILARITY_THRESHOLD=0.55
+      - AI_INDEX_CACHE_SIZE=10000
+      # Historical CCTV Engine (Sprint 4)
+      - CCTV_UPLOAD_DIR=/data/cctv_uploads
+      - CCTV_OUTPUT_DIR=/data/cctv_output
+      - CCTV_PROCESSING_BACKEND=local
+      - CCTV_SAMPLING_INTERVAL=0.5
+      - CCTV_SCENE_CHANGE_THRESHOLD=0.35
+      - CCTV_TRACK_MAX_MISSED=20
+      - CCTV_TRACK_IOU_THRESHOLD=0.35
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/1
+    ports:
+      - "8000:8000"
+    volumes:
+      - ai_models:/app/ai_models
+      - cctv_data:/data
+    depends_on:
+      - postgres
+      - redis
+
+  # Optional: scales CCTV processing across workers.
+  # Set CCTV_PROCESSING_BACKEND=celery on the backend to use it.
+  cctv-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: thirdeye_cctv_worker
+    restart: always
+    command: celery -A backend.tasks.celery_app worker --loglevel=info --concurrency=1
+    environment:
+      - DATABASE_URL=postgresql://thirdeye_user:thirdeye_password@postgres:5432/third_eye_db
+      - SECRET_KEY=thirdeye_super_secret_jwt_key_2026_enterprise_secure_token
+      - REFRESH_SECRET_KEY=thirdeye_super_secret_refresh_jwt_key_2026
+      - CCTV_UPLOAD_DIR=/data/cctv_uploads
+      - CCTV_OUTPUT_DIR=/data/cctv_output
+      - CCTV_PROCESSING_BACKEND=celery
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/1
+    volumes:
+      - ai_models:/app/ai_models
+      - cctv_data:/data
+    depends_on:
+      - postgres
+      - redis
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: thirdeye_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  ai_models:
+  cctv_data:
+[P;K]

@@ -1,0 +1,1 @@
+"""Face quality assessment module."""
