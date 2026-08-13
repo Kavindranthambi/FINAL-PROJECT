@@ -10,11 +10,23 @@ from backend.models.cctv import (
 )
 from backend.models.criminal import CrimeCategory, Criminal, CriminalImage
 from backend.models.face_embedding import EmbeddingMetadataRecord, FaceEmbeddingRecord
+from backend.models.live_camera import (
+    AlertRecord,
+    CameraRecord,
+    CameraSessionRecord,
+    LiveEmbeddingRecord,
+    LiveFaceRecord,
+    LiveMatchRecord,
+    LiveTrackRecord,
+)
 from backend.models.processing_log import ProcessingLogRecord
 from backend.models.user import ActivityLog, Permission, RefreshToken, Role, User
 
 __all__ = [
     "ActivityLog",
+    "AlertRecord",
+    "CameraRecord",
+    "CameraSessionRecord",
     "CrimeCategory",
     "Criminal",
     "CriminalImage",
@@ -23,6 +35,10 @@ __all__ = [
     "FrameRecord",
     "HistoricalEmbeddingRecord",
     "HistoricalFaceRecord",
+    "LiveEmbeddingRecord",
+    "LiveFaceRecord",
+    "LiveMatchRecord",
+    "LiveTrackRecord",
     "Permission",
     "ProcessingLogRecord",
     "RefreshToken",

@@ -49,6 +49,15 @@ app.mount(
     name="cctv_output",
 )
 
+# Mount live camera artifacts (annotated frames + best-face snapshots)
+live_output_dir = os.path.abspath(settings.LIVE_OUTPUT_DIR)
+os.makedirs(live_output_dir, exist_ok=True)
+app.mount(
+    settings.LIVE_OUTPUT_PREFIX,
+    StaticFiles(directory=live_output_dir),
+    name="live_output",
+)
+
 # Include API v1 Routers
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
@@ -56,6 +65,14 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 def startup_event():
     logger.info(f"Starting {settings.PROJECT_NAME} (v{settings.VERSION})...")
     seed_database()
+
+@app.on_event("shutdown")
+def shutdown_event():
+    try:
+        from backend.live_camera.camera_manager.camera_manager import CameraManager
+        CameraManager.get_instance().shutdown_all()
+    except Exception as exc:
+        logger.warning("live.manager | shutdown error: %s", exc)
 
 @app.get("/health", tags=["System Health"])
 def health_check():

@@ -26,6 +26,10 @@ ai_models/
 backend/cctv_uploads/
 backend/cctv_output/
 
+# Live camera runtime artifacts (snapshots + generated demo media)
+backend/live_output/
+backend/demo_media/
+
 # Node / frontend
 node_modules/
 frontend/node_modules/
