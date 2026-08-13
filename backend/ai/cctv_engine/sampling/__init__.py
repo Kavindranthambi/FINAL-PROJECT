@@ -1,0 +1,1 @@
+"""Smart frame sampling and scene-change detection."""

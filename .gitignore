@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# AI model weights (auto-downloaded by insightface on first use)
+ai_models/
+
+# Database (local runtime data; recreated by database/seed.py)
+*.db
+*.sqlite
+*.sqlite3
+
+# CCTV runtime artifacts (uploads, derived frames/faces/tracks)
+backend/cctv_uploads/
+backend/cctv_output/
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Editor / OS
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

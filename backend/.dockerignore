@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+.ai_models/
+ai_models/
+uploaded_faces/
+tests/
+.env
+third_eye.db
